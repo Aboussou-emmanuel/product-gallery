@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Galerie Produits</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ease: cubic-bezier(0.76, 0, 0.24, 1);
+  }
+
+  [data-theme="dark"] {
+    --bg: #0a0a0a;
+    --bg-card: #111111;
+    --bg-card-hover: #161616;
+    --surface: #1c1c1c;
+    --border: rgba(255,255,255,0.07);
+    --border-hover: rgba(255,255,255,0.18);
+    --text-primary: #f0ece4;
+    --text-secondary: #7a7570;
+    --text-accent: #c9b99a;
+    --tag-bg: rgba(201,185,154,0.1);
+    --tag-color: #c9b99a;
+    --btn-bg: #f0ece4;
+    --btn-text: #0a0a0a;
+    --btn-hover: #c9b99a;
+    --glow: rgba(201,185,154,0.06);
+    --toggle-bg: #1c1c1c;
+    --toggle-knob: #c9b99a;
+    --noise: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  }
+
+  [data-theme="light"] {
+    --bg: #f5f1ea;
+    --bg-card: #faf8f4;
+    --bg-card-hover: #ffffff;
+    --surface: #ede9e0;
+    --border: rgba(0,0,0,0.08);
+    --border-hover: rgba(0,0,0,0.2);
+    --text-primary: #1a1714;
+    --text-secondary: #9a9188;
+    --text-accent: #7a5c3a;
+    --tag-bg: rgba(122,92,58,0.08);
+    --tag-color: #7a5c3a;
+    --btn-bg: #1a1714;
+    --btn-text: #f5f1ea;
+    --btn-hover: #7a5c3a;
+    --glow: rgba(122,92,58,0.04);
+    --toggle-bg: #ede9e0;
+    --toggle-knob: #7a5c3a;
+    --noise: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.025'/%3E%3C/svg%3E");
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    background-color: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    transition: background-color 0.5s var(--ease), color 0.5s var(--ease);
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: var(--noise);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ─── Header ─────────────────────────────────────── */
+  header {
+    position: relative;
+    z-index: 10;
+    padding: 3rem 4rem 2rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    transition: border-color 0.5s var(--ease);
+    opacity: 0;
+    transform: translateY(-20px);
+    animation: fadeSlideDown 0.8s var(--ease) 0.1s forwards;
+  }
+
+  .header-left { display: flex; flex-direction: column; gap: 0.25rem; }
+
+  .eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--text-accent);
+    transition: color 0.5s;
+  }
+
+  h1 {
+    font-size: clamp(2.2rem, 4vw, 3.5rem);
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    transition: color 0.5s;
+  }
+
+  h1 em {
+    font-style: italic;
+    font-weight: 300;
+    color: var(--text-accent);
+    transition: color 0.5s;
+  }
+
+  /* ─── Theme Toggle ────────────────────────────────── */
+  .theme-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .toggle-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    transition: color 0.5s;
+  }
+
+  .toggle-track {
+    width: 48px;
+    height: 26px;
+    background: var(--toggle-bg);
+    border: 1px solid var(--border-hover);
+    border-radius: 999px;
+    position: relative;
+    transition: background 0.4s var(--ease), border-color 0.4s;
+  }
+
+  .toggle-knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    background: var(--toggle-knob);
+    border-radius: 50%;
+    transition: transform 0.4s var(--ease), background 0.4s;
+  }
+
+  [data-theme="light"] .toggle-knob { transform: translateX(22px); }
+
+  .toggle-icon {
+    font-size: 0.75rem;
+    transition: opacity 0.3s;
+    color: var(--text-secondary);
+  }
+
+  /* ─── Gallery Layout ──────────────────────────────── */
+  main {
+    position: relative;
+    z-index: 1;
+    padding: 5rem 4rem 6rem;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  /* ─── Card ────────────────────────────────────────── */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+    transition:
+      background 0.5s var(--ease),
+      border-color 0.4s var(--ease),
+      transform 0.6s var(--ease),
+      box-shadow 0.6s var(--ease);
+
+    /* Reveal animation */
+    opacity: 0;
+    transform: translateY(60px);
+  }
+
+  .card.revealed {
+    animation: cardReveal 0.9s var(--ease) forwards;
+  }
+
+  .card:nth-child(1) { animation-delay: 0.1s; }
+  .card:nth-child(2) { animation-delay: 0.25s; }
+  .card:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes cardReveal {
+    0%   { opacity: 0; transform: translateY(60px) scale(0.97); }
+    60%  { opacity: 1; }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .card:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--border-hover);
+    transform: translateY(-8px) scale(1.01);
+    box-shadow:
+      0 30px 80px rgba(0,0,0,0.15),
+      0 0 0 1px var(--border-hover),
+      inset 0 1px 0 rgba(255,255,255,0.05);
+    z-index: 2;
+  }
+
+  /* Glow effect */
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    background: radial-gradient(ellipse at 50% 0%, var(--glow) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.5s var(--ease);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .card:hover::before { opacity: 1; }
+
+  /* ─── Image Zone ──────────────────────────────────── */
+  .card-image {
+    position: relative;
+    height: 320px;
+    overflow: hidden;
+    background: var(--surface);
+    transition: background 0.5s;
+  }
+
+  .card-image svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.8s var(--ease), opacity 0.4s;
+  }
+
+  .card:hover .card-image svg { transform: scale(1.04); }
+
+  .card-image-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 60%, var(--bg-card) 100%);
+    transition: background 0.5s;
+    z-index: 1;
+  }
+
+  .card-badge {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.25rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    background: var(--tag-bg);
+    color: var(--tag-color);
+    border: 1px solid var(--border-hover);
+    padding: 0.3em 0.7em;
+    border-radius: 999px;
+    z-index: 2;
+    backdrop-filter: blur(8px);
+    transition: background 0.3s, color 0.3s, border-color 0.3s, transform 0.3s var(--ease);
+  }
+
+  .card:hover .card-badge { transform: scale(1.05); }
+
+  /* ─── Card Body ───────────────────────────────────── */
+  .card-body {
+    padding: 1.75rem 2rem 2rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .card-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .card-category {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    transition: color 0.3s;
+  }
+
+  .card-rating {
+    display: flex;
+    gap: 2px;
+  }
+
+  .star {
+    width: 10px;
+    height: 10px;
+    color: var(--text-accent);
+    fill: var(--text-accent);
+    transition: color 0.3s;
+  }
+
+  h2 {
+    font-size: 1.6rem;
+    font-weight: 300;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    margin-bottom: 0.6rem;
+    color: var(--text-primary);
+    transition: color 0.3s;
+  }
+
+  h2 em {
+    font-style: italic;
+    color: var(--text-accent);
+    transition: color 0.3s;
+  }
+
+  .card-description {
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: var(--text-secondary);
+    font-weight: 300;
+    margin-bottom: 1.75rem;
+    transition: color 0.3s;
+  }
+
+  /* ─── Card Footer ─────────────────────────────────── */
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .price {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  .price-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    transition: color 0.3s;
+  }
+
+  .price-value {
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    transition: color 0.3s;
+  }
+
+  .price-value span {
+    font-size: 0.85rem;
+    font-weight: 300;
+    color: var(--text-secondary);
+  }
+
+  .btn-add {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    background: var(--btn-bg);
+    color: var(--btn-text);
+    border: none;
+    padding: 0.75em 1.4em;
+    border-radius: 999px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.4s var(--ease), color 0.4s, transform 0.3s var(--ease), box-shadow 0.3s;
+  }
+
+  .btn-add::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--btn-hover);
+    opacity: 0;
+    transition: opacity 0.4s;
+    border-radius: inherit;
+  }
+
+  .btn-add:hover {
+    transform: scale(1.05);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  }
+
+  .btn-add:hover::after { opacity: 1; }
+
+  .btn-add:active { transform: scale(0.97); }
+
+  .btn-add span { position: relative; z-index: 1; }
+
+  /* ─── Divider ─────────────────────────────────────── */
+  .card-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 1.5rem 0;
+    transition: background 0.5s;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.6s var(--ease) 0.2s, background 0.5s;
+  }
+
+  .card.revealed .card-divider { transform: scaleX(1); }
+
+  /* ─── Wishlist Icon ───────────────────────────────── */
+  .btn-wishlist {
+    position: absolute;
+    top: 1.25rem;
+    left: 1.25rem;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 2;
+    transition: background 0.3s, border-color 0.3s, transform 0.3s var(--ease);
+    opacity: 0;
+    transform: scale(0.8);
+    transition: opacity 0.3s, transform 0.4s var(--ease), background 0.3s, border-color 0.3s;
+  }
+
+  .card:hover .btn-wishlist {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .btn-wishlist:hover { transform: scale(1.1) !important; }
+  .btn-wishlist.active svg { fill: #e05252; stroke: #e05252; }
+
+  .btn-wishlist svg {
+    width: 15px;
+    height: 15px;
+    stroke: var(--text-secondary);
+    fill: none;
+    stroke-width: 1.5;
+    transition: fill 0.3s, stroke 0.3s;
+  }
+
+  /* ─── Page footer ─────────────────────────────────── */
+  footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 2rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    border-top: 1px solid var(--border);
+    opacity: 0;
+    animation: fadeSlideDown 0.6s var(--ease) 1s forwards;
+    transition: border-color 0.5s, color 0.5s;
+  }
+
+  /* ─── Keyframes ───────────────────────────────────── */
+  @keyframes fadeSlideDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── Responsive ──────────────────────────────────── */
+  @media (max-width: 1024px) {
+    main { grid-template-columns: repeat(2, 1fr); padding: 3rem 2rem 5rem; }
+    header { padding: 2rem; }
+  }
+
+  @media (max-width: 640px) {
+    main { grid-template-columns: 1fr; padding: 2rem 1.25rem 4rem; }
+    header { padding: 1.5rem 1.25rem; flex-direction: column; align-items: flex-start; gap: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <span class="eyebrow">Collection 2025</span>
+    <h1>Objets <em>Rares</em></h1>
+  </div>
+  <div class="theme-toggle" onclick="toggleTheme()" role="button" aria-label="Basculer le thème">
+    <span class="toggle-icon">☀</span>
+    <div class="toggle-track">
+      <div class="toggle-knob"></div>
+    </div>
+    <span class="toggle-icon">☽</span>
+    <span class="toggle-label" id="toggle-text">Mode clair</span>
+  </div>
+</header>
+
+<main>
+
+  <!-- Card 1 -->
+  <article class="card">
+    <div class="card-image">
+      <button class="btn-wishlist" aria-label="Ajouter aux favoris" onclick="toggleWish(this)">
+        <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      </button>
+      <svg viewBox="0 0 500 320" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <radialGradient id="g1a" cx="40%" cy="60%" r="60%">
+            <stop offset="0%" stop-color="#2a1f0e"/>
+            <stop offset="100%" stop-color="#0f0a05"/>
+          </radialGradient>
+          <radialGradient id="g1b" cx="65%" cy="35%" r="45%">
+            <stop offset="0%" stop-color="#c9a96e" stop-opacity="0.3"/>
+            <stop offset="100%" stop-color="transparent"/>
+          </radialGradient>
+        </defs>
+        <rect width="500" height="320" fill="url(#g1a)"/>
+        <rect width="500" height="320" fill="url(#g1b)"/>
+        <!-- Perfume bottle -->
+        <rect x="195" y="70" width="110" height="160" rx="8" fill="none" stroke="#c9a96e" stroke-width="1.2" opacity="0.6"/>
+        <rect x="205" y="80" width="90" height="140" rx="5" fill="#c9a96e" opacity="0.08"/>
+        <rect x="222" y="55" width="56" height="22" rx="4" fill="none" stroke="#c9a96e" stroke-width="1" opacity="0.5"/>
+        <rect x="230" y="40" width="40" height="18" rx="3" fill="#c9a96e" opacity="0.15"/>
+        <rect x="238" y="32" width="24" height="10" rx="2" fill="#c9a96e" opacity="0.25"/>
+        <!-- Label lines -->
+        <line x1="220" y1="120" x2="280" y2="120" stroke="#c9a96e" stroke-width="0.5" opacity="0.4"/>
+        <line x1="225" y1="134" x2="275" y2="134" stroke="#c9a96e" stroke-width="0.3" opacity="0.3"/>
+        <line x1="230" y1="146" x2="270" y2="146" stroke="#c9a96e" stroke-width="0.3" opacity="0.3"/>
+        <!-- Sparkles -->
+        <circle cx="170" cy="90" r="1.5" fill="#c9a96e" opacity="0.5"/>
+        <circle cx="330" cy="160" r="1" fill="#c9a96e" opacity="0.4"/>
+        <circle cx="310" cy="80" r="1.8" fill="#c9a96e" opacity="0.3"/>
+        <circle cx="155" cy="180" r="1" fill="#c9a96e" opacity="0.35"/>
+        <!-- Reflection -->
+        <rect x="225" y="85" width="15" height="50" rx="2" fill="white" opacity="0.04"/>
+      </svg>
+      <div class="card-image-overlay"></div>
+      <span class="card-badge">Nouveau</span>
+    </div>
+    <div class="card-body">
+      <div class="card-meta">
+        <span class="card-category">Parfumerie</span>
+        <div class="card-rating">
+          <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg class="star" viewBox="0 0 24 24" style="opacity:0.3"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+      </div>
+      <h2>Ambre <em>Nocturne</em></h2>
+      <p class="card-description">Un accord olfactif profond et envoûtant, où le bois de santal se mêle à la résine de benjoin et aux épices orientales.</p>
+      <div class="card-divider"></div>
+      <div class="card-footer">
+        <div class="price">
+          <span class="price-label">Prix</span>
+          <span class="price-value">245 <span>€</span></span>
+        </div>
+        <button class="btn-add"><span>+ Panier</span></button>
+      </div>
+    </div>
+  </article>
+
+  <!-- Card 2 -->
+  <article class="card">
+    <div class="card-image">
+      <button class="btn-wishlist" aria-label="Ajouter aux favoris" onclick="toggleWish(this)">
+        <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      </button>
+      <svg viewBox="0 0 500 320" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <radialGradient id="g2a" cx="55%" cy="40%" r="65%">
+            <stop offset="0%" stop-color="#0d1f1a"/>
+            <stop offset="100%" stop-color="#060d0b"/>
+          </radialGradient>
+          <radialGradient id="g2b" cx="40%" cy="70%" r="50%">
+            <stop offset="0%" stop-color="#4fc9a0" stop-opacity="0.25"/>
+            <stop offset="100%" stop-color="transparent"/>
+          </radialGradient>
+        </defs>
+        <rect width="500" height="320" fill="url(#g2a)"/>
+        <rect width="500" height="320" fill="url(#g2b)"/>
+        <!-- Watch -->
+        <circle cx="250" cy="160" r="85" fill="none" stroke="#4fc9a0" stroke-width="1.5" opacity="0.5"/>
+        <circle cx="250" cy="160" r="72" fill="none" stroke="#4fc9a0" stroke-width="0.5" opacity="0.3"/>
+        <circle cx="250" cy="160" r="78" fill="#4fc9a0" opacity="0.04"/>
+        <!-- Hour markers -->
+        <line x1="250" y1="85" x2="250" y2="98" stroke="#4fc9a0" stroke-width="2" opacity="0.7"/>
+        <line x1="250" y1="222" x2="250" y2="235" stroke="#4fc9a0" stroke-width="2" opacity="0.7"/>
+        <line x1="165" y1="160" x2="178" y2="160" stroke="#4fc9a0" stroke-width="2" opacity="0.7"/>
+        <line x1="322" y1="160" x2="335" y2="160" stroke="#4fc9a0" stroke-width="2" opacity="0.7"/>
+        <!-- Minor markers -->
+        <line x1="293" y1="97" x2="287" y2="109" stroke="#4fc9a0" stroke-width="1" opacity="0.4"/>
+        <line x1="341" y1="122" x2="329" y2="129" stroke="#4fc9a0" stroke-width="1" opacity="0.4"/>
+        <line x1="207" y1="97" x2="213" y2="109" stroke="#4fc9a0" stroke-width="1" opacity="0.4"/>
+        <line x1="159" y1="122" x2="171" y2="129" stroke="#4fc9a0" stroke-width="1" opacity="0.4"/>
+        <!-- Hands -->
+        <line x1="250" y1="160" x2="250" y2="110" stroke="#4fc9a0" stroke-width="2" stroke-linecap="round" opacity="0.9"/>
+        <line x1="250" y1="160" x2="295" y2="165" stroke="#4fc9a0" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+        <line x1="250" y1="160" x2="240" y2="195" stroke="#4fc9a0" stroke-width="1" stroke-linecap="round" opacity="0.5"/>
+        <circle cx="250" cy="160" r="4" fill="#4fc9a0" opacity="0.8"/>
+        <!-- Crown -->
+        <rect x="335" y="150" width="18" height="20" rx="3" fill="none" stroke="#4fc9a0" stroke-width="1" opacity="0.4"/>
+        <!-- Lugs -->
+        <rect x="232" y="75" width="36" height="12" rx="2" fill="none" stroke="#4fc9a0" stroke-width="0.8" opacity="0.35"/>
+        <rect x="232" y="233" width="36" height="12" rx="2" fill="none" stroke="#4fc9a0" stroke-width="0.8" opacity="0.35"/>
+      </svg>
+      <div class="card-image-overlay"></div>
+      <span class="card-badge">Édition Limitée</span>
+    </div>
+    <div class="card-body">
+      <div class="card-meta">
+        <span class="card-category">Horlogerie</span>
+        <div class="card-rating">
+          <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+      </div>
+      <h2>Chronos <em>Émeraude</em></h2>
+      <p class="card-description">Montre à remontage automatique, boîtier en titane grade 5, cadran émaillé vert profond, réserve de marche 72 heures.</p>
+      <div class="card-divider"></div>
+      <div class="card-footer">
+        <div class="price">
+          <span class="price-label">Prix</span>
+          <span class="price-value">3 890 <span>€</span></span>
+        </div>
+        <button class="btn-add"><span>+ Panier</span></button>
+      </div>
+    </div>
+  </article>
+
+  <!-- Card 3 -->
+  <article class="card">
+    <div class="card-image">
+      <button class="btn-wishlist" aria-label="Ajouter aux favoris" onclick="toggleWish(this)">
+        <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      </button>
+      <svg viewBox="0 0 500 320" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <radialGradient id="g3a" cx="50%" cy="50%" r="70%">
+            <stop offset="0%" stop-color="#150d1e"/>
+            <stop offset="100%" stop-color="#090510"/>
+          </radialGradient>
+          <radialGradient id="g3b" cx="60%" cy="30%" r="50%">
+            <stop offset="0%" stop-color="#9b6fd4" stop-opacity="0.3"/>
+            <stop offset="100%" stop-color="transparent"/>
+          </radialGradient>
+        </defs>
+        <rect width="500" height="320" fill="url(#g3a)"/>
+        <rect width="500" height="320" fill="url(#g3b)"/>
+        <!-- Vase / Object -->
+        <path d="M210,240 Q190,200 195,150 Q198,110 250,90 Q302,110 305,150 Q310,200 290,240 Z" fill="none" stroke="#9b6fd4" stroke-width="1.2" opacity="0.55"/>
+        <path d="M218,240 Q200,200 205,155 Q208,118 250,100 Q292,118 295,155 Q300,200 282,240 Z" fill="#9b6fd4" opacity="0.05"/>
+        <!-- Neck -->
+        <rect x="232" y="78" width="36" height="16" rx="4" fill="none" stroke="#9b6fd4" stroke-width="1" opacity="0.4"/>
+        <!-- Opening -->
+        <ellipse cx="250" cy="78" rx="22" ry="6" fill="none" stroke="#9b6fd4" stroke-width="1" opacity="0.35"/>
+        <!-- Decorative lines -->
+        <path d="M215,170 Q250,165 285,170" fill="none" stroke="#9b6fd4" stroke-width="0.5" opacity="0.4"/>
+        <path d="M212,190 Q250,183 288,190" fill="none" stroke="#9b6fd4" stroke-width="0.5" opacity="0.3"/>
+        <path d="M218,210 Q250,204 282,210" fill="none" stroke="#9b6fd4" stroke-width="0.4" opacity="0.25"/>
+        <!-- Reflection -->
+        <path d="M218,110 Q225,100 235,98" fill="none" stroke="white" stroke-width="1.5" opacity="0.07" stroke-linecap="round"/>
+        <!-- Particles -->
+        <circle cx="160" cy="100" r="1.5" fill="#9b6fd4" opacity="0.5"/>
+        <circle cx="340" cy="140" r="1" fill="#9b6fd4" opacity="0.4"/>
+        <circle cx="175" cy="220" r="1.2" fill="#9b6fd4" opacity="0.35"/>
+        <circle cx="325" cy="90" r="2" fill="#9b6fd4" opacity="0.3"/>
+        <circle cx="150" cy="160" r="0.8" fill="#9b6fd4" opacity="0.5"/>
+        <circle cx="348" cy="200" r="1.5" fill="#9b6fd4" opacity="0.3"/>
+      </svg>
+      <div class="card-image-overlay"></div>
+      <span class="card-badge">Artisanal</span>
+    </div>
+    <div class="card-body">
+      <div class="card-meta">
+        <span class="card-category">Art & Déco</span>
+        <div class="card-rating">
+          <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg class="star" viewBox="0 0 24 24" style="opacity:0.35"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+      </div>
+      <h2>Vase <em>Améthyste</em></h2>
+      <p class="card-description">Pièce unique soufflée à la bouche, verre de Murano teinté dans la masse. Chaque objet porte la signature du maître verrier.</p>
+      <div class="card-divider"></div>
+      <div class="card-footer">
+        <div class="price">
+          <span class="price-label">Prix</span>
+          <span class="price-value">680 <span>€</span></span>
+        </div>
+        <button class="btn-add"><span>+ Panier</span></button>
+      </div>
+    </div>
+  </article>
+
+</main>
+
+<footer>© 2025 Objets Rares — Collection Exclusive</footer>
+
+<script>
+  // ── Theme Toggle
+  function toggleTheme() {
+    const html = document.documentElement;
+    const isDark = html.dataset.theme === 'dark';
+    html.dataset.theme = isDark ? 'light' : 'dark';
+    document.getElementById('toggle-text').textContent = isDark ? 'Mode sombre' : 'Mode clair';
+  }
+
+  // ── Wishlist Toggle
+  function toggleWish(btn) {
+    btn.classList.toggle('active');
+    btn.style.transform = 'scale(1.3)';
+    setTimeout(() => { btn.style.transform = ''; }, 200);
+  }
+
+  // ── Intersection Observer – Card Reveal
+  const cards = document.querySelectorAll('.card');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('revealed');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  cards.forEach(card => observer.observe(card));
+
+  // ── Magnetic btn effect
+  document.querySelectorAll('.btn-add').forEach(btn => {
+    btn.addEventListener('mousemove', e => {
+      const r = btn.getBoundingClientRect();
+      const x = ((e.clientX - r.left) / r.width - 0.5) * 10;
+      const y = ((e.clientY - r.top)  / r.height - 0.5) * 10;
+      btn.style.transform = `scale(1.05) translate(${x}px, ${y}px)`;
+    });
+    btn.addEventListener('mouseleave', () => {
+      btn.style.transform = '';
+    });
+  });
+</script>
+</body>
+</html>
